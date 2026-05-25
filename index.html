@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>soSowwy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght=700&family=Poppins:wght=400;600;800&display=swap');
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            user-select: none;
+        }
+
+        /* FIX KEDUT: Ditambahkan overflow hidden & height tetap biar layar ga gerak/ganti tinggi */
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            background: #e0f2fe;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex; justify-content: center; align-items: center;
+            position: relative;
+        }
+
+        /* ================= 1. CINEMATIC INTRO ================= */
+        #introScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #f0f9ff; z-index: 999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1s ease;
+        }
+        .intro-text {
+            font-family: 'Courier Prime', monospace;
+            color: #0284c7; font-size: 24px; text-align: center;
+            margin-bottom: 30px; opacity: 0; width: 80%; transition: opacity 0.8s ease;
+        }
+        .intro-btn {
+            padding: 15px 40px; background: transparent; border: 2px solid #0284c7;
+            color: #0284c7; font-weight: bold; border-radius: 5px; cursor: pointer;
+            font-size: 16px; letter-spacing: 2px; opacity: 0; transition: all 0.3s;
+        }
+        .intro-btn:hover { background: #0284c7; color: #fff; box-shadow: 0 0 25px rgba(2, 132, 199, 0.4); }
+
+        /* ================= 2. MAIN INTERACTIVE SCENE ================= */
+        #mainContent {
+            opacity: 0; transform: scale(0.8); transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center; z-index: 10; width: 100%;
+        }
+        #mainContent.active { opacity: 1; transform: scale(1); }
+
+        .sky-bg {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 60%, #0284c7 100%);
+            z-index: 1; opacity: 0; transition: opacity 2s;
+        }
+
+        .letter-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 40px; border-radius: 30px; width: 90%; max-width: 500px;
+            text-align: center; box-shadow: 0 30px 60px rgba(2, 60, 114, 0.15);
+            position: relative; z-index: 20;
+        }
+        .main-emoji { font-size: 80px; animation: float 3s infinite ease-in-out; }
+        h1 { color: #0369a1; font-weight: 800; font-size: 32px; margin: 15px 0; }
+        .typing-box { color: #0f172a; font-size: 16px; line-height: 1.8; text-align: justify; min-height: 120px; margin-bottom: 30px; font-weight: 500; }
+
+        .control-panel { display: flex; justify-content: center; align-items: center; gap: 30px; width: 100%; min-height: 60px; }
+        .action-btn {
+            padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 50px;
+            border: none; cursor: pointer; transition: transform 0.2s ease, background 0.2s; position: relative;
+        }
+        #yesBtn { background: linear-gradient(45deg, #0ea5e9, #2563eb); color: white; box-shadow: 0 5px 25px rgba(14, 165, 233, 0.4); z-index: 50; }
+        #noBtn { background: #ef4444; color: white; }
+
+        /* FIX KEDUT: Menggunakan position fixed agar tidak merusak layout utama saat jatuh */
+        .falling-emoji { position: fixed; top: -50px; pointer-events: none; z-index: 5; animation: fall linear infinite; }
+
+        /* ================= 3. SLIDE 3: ALBUM KENANGAN ================= */
+        #victoryScreen {
+            position: fixed; top:0; left:0; width:100%; height:100%; 
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            z-index: 9998; display: none; flex-direction: column; justify-content: center; align-items: center;
+            color: #0369a1; text-align: center; animation: fadeIn 0.8s ease forwards;
+            padding: 20px;
+        }
+        
+        .victory-header h2 { font-size: 2.3rem; font-weight: 800; margin-bottom: 5px; color: #0369a1;}
+        .victory-header p { font-size: 1.1rem; color: #0284c7; margin-bottom: 25px; font-weight: 700; }
+        
+        .gallery-grid {
+            display: flex; gap: 20px; justify-content: center; width: 100%; max-width: 700px; margin-bottom: 25px;
+        }
+        .album-card {
+            background: white; border-radius: 20px; padding: 15px; width: 45%;
+            box-shadow: 0 15px 35px rgba(2, 60, 114, 0.1); opacity: 0; transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+        #victoryScreen.active .album-card { opacity: 1; transform: translateY(0); }
+        .album-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(14, 165, 233, 0.2); }
+        .album-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
+        .album-card p { font-size: 14px; font-weight: 700; color: #0f172a; }
+
+        .promise-box {
+            background: rgba(14, 165, 233, 0.05); border: 2px dashed rgba(14, 165, 233, 0.4);
+            padding: 20px; border-radius: 20px; max-width: 550px; width: 100%; margin-bottom: 25px;
+        }
+        .promise-box p { color: #334155; font-size: 14px; font-weight: 500; text-align: justify; }
+
+        .next-slide-btn {
+            padding: 12px 35px; background: #0369a1; color: white; border: none;
+            font-weight: bold; border-radius: 50px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(3, 105, 161, 0.3);
+        }
+        .next-slide-btn:hover { background: #0284c7; transform: scale(1.05); }
+
+        /* ================= 4. SLIDE 4: MINI GAME PENUTUP ================= */
+        #gameScreen {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: #0f172a; z-index: 9999; display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+            color: white; text-align: center;
+        }
+        #gameTarget {
+            font-size: 50px; position: absolute; cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none; z-index: 100;
+        }
+        .cert-box {
+            background: white; color: #0f172a; padding: 40px; border-radius: 20px;
+            border: 8px double #0284c7; max-width: 500px; width: 90%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); display: none; animation: scaleUp 0.5s ease forwards;
+        }
+
+        /* EFFECT PARTS */
+        .confetti { position: fixed; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; z-index: 10005; animation: explode 1.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes scaleUp { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(360deg); opacity: 0; } }
+        @keyframes explode { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0.3); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="musik1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="sky-bg" id="skyBg"></div>
+
+    <!-- ================= 1. INTRO CINEMATIC ================= -->
+    <div id="introScreen">
+        <div class="intro-text" id="text1">SYSTEM LOADING...</div>
+        <div class="intro-text" id="text2">DIPERSEMBAHKAN UNTUK YANG TERHORMAT RiskaMeilani SanJAYA</div>
+        <button class="intro-btn" id="startBtn" onclick="triggerSmoothTransition()">OPEN THIS DAMN</button>
+    </div>
+
+    <!-- ================= 2. MAIN CONTENT ================= -->
+    <div id="mainContent">
+        <div class="letter-card">
+            <div class="main-emoji" id="face">🥺</div>
+            <h1>lets to the fucking point</h1>
+            <div class="typing-box" id="suratYgKetik"></div>
+            
+            <div class="control-panel">
+                <button class="action-btn" id="yesBtn" onclick="celebrate(event)">dimaafkan</button>
+                <button class="action-btn" id="noBtn" onmouseover="gilaTombol()" onclick="gilaTombol()">g.</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. SLIDE 3: ALBUM KENANGAN ================= -->
+    <div id="victoryScreen">
+        <div class="victory-header">
+            <h2>WELL</h2>
+      I know you will forgive me bruh</p>
+        </div>
+        
+        <div class="gallery-grid">
+            <div class="album-card" style="transition-delay: 0.1s;">
+                <img src="foto 1.jpg" alt="Foto 1">
+                <p>bonus dari orang cakep</p>
+            </div>
+            <div class="album-card" style="transition-delay: 0.3s;">
+                <img src="foto 2.jpg" alt="Foto 2">
+                <p>dan juga windutt terkedut kedut</p>
+            </div>
+        </div>
+
+        <div class="promise-box">
+            <p>Saya berjanji tidak akan mengulangi perbuatan saya. Karna perbuatan saya yaitu tidak menjawab pesan yang dikirimkan oleh Yang bersangkutan. Saya jadikan Ini Pelajaran agar tidak ribet ke depannya. tapi inimah ibarat masuk kuping kanan keluar kuping kiri. prenk</p>
+        </div>
+
+        <button class="next-slide-btn" onclick="openGameSlide()">Lanjut ke krinj momen, pelengkap aje jink</button>
+    </div>
+
+    <!-- ================= 4. SLIDE 4: MINI GAME PENUTUP ================= -->
+    <div id="gameScreen">
+        <div id="gameInstructions" style="position: absolute; top: 40px; width: 90%;">
+            <h2 style="color: #38bdf8; font-size: 24px; margin-bottom: 10px;">TERAKHIR COEKK</h2>
+            <p style="color: #94a3b8; font-size: 14px;">Tangkap <b>Bebek Kelingking (🐥)</b></p>
+        </div>
+
+        <div id="gameTarget" onclick="catchDuck(event)">🐥</div>
+
+        <div class="cert-box" id="certificate">
+            <h2 style="color: #0369a1; font-family: 'Courier Prime', monospace; margin-bottom: 15px;">UDEH YE ANJENG</h2>
+            <p style="font-size: 16px; margin-bottom: 20px; line-height: 1.6;"><b></b>  lu aman gua amin. stoberi mangga tomat sori ya bangsat.</p>
+            <div style="font-size: 50px; margin-bottom: 15px;">🤝🔥</div>
+            <p style="font-weight: bold; color: #0284c7;">- WARR IS OVERR-</p>
+        </div>
+    </div>
+
+    <script>
+        // Intro Screen
+        window.onload = function() {
+            setTimeout(() => { document.getElementById('text1').style.opacity = 1; }, 500);
+            setTimeout(() => { document.getElementById('text1').style.opacity = 0; }, 2000);
+            setTimeout(() => { document.getElementById('text2').style.opacity = 1; }, 2600);
+            setTimeout(() => { 
+                document.getElementById('text2').style.opacity = 0; 
+                setTimeout(() => { document.getElementById('startBtn').style.opacity = 1; }, 500);
+            }, 5500);
+        }
+
+        function triggerSmoothTransition() {
+            document.getElementById('introScreen').style.opacity = 0;
+            document.getElementById('bgMusic').play().catch(e => console.log("Music blocked"));
+
+            setTimeout(() => {
+                document.getElementById('introScreen').style.display = 'none';
+                document.getElementById('skyBg').style.opacity = 1;
+                document.getElementById('mainContent').classList.add('active');
+                startEmojiRain();
+                mulaiNgetik();
+            }, 1000);
+        }
+
+        const teksMintaMaaf = "Saya selaku teman paling mantap, paling keren, paling kece, paling gacor ingin meminta maaf dikarnakan tidak membalas pesan yang dikirimkan oleh yang bersangkutan. Saya harap yang bersangkutan bisa memaafkan dan mengerti.";
+        let charIndex = 0;
+        function mulaiNgetik() {
+            if (charIndex < teksMintaMaaf.length) {
+                document.getElementById('suratYgKetik').innerHTML += teksMintaMaaf.charAt(charIndex);
+                charIndex++;
+                setTimeout(mulaiNgetik, 35);
+            }
+        }
+
+        // FIX TOTAL: Hujan emoji dikunci ukurannya dan langsung dihapus saat lewat batas bawah agar tidak mengacak-acak dokumen
+        function startEmojiRain() {
+            const emojis = ['🥺', '💙', '🙏', '✨'];
+            setInterval(() => {
+                let emo = document.createElement('div');
+                emo.className = 'falling-emoji';
+                emo.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                emo.style.left = Math.random() * 95 + 'vw';
+                emo.style.fontSize = Math.random() * 15 + 20 + 'px';
+                emo.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(emo);
+                setTimeout(() => { emo.remove(); }, 4000);
+            }, 300);
+        }
+
+        let skalaNo = 1; let skalaYes = 1;
+        function gilaTombol() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const x = Math.floor(Math.random() * 160) - 80;
+            const y = Math.floor(Math.random() * 100) - 50;
+            noBtn.style.transform = `translate(${x}px, ${y}px) scale(${skalaNo})`;
+            skalaNo -= 0.15; skalaYes += 0.2;
+            if(skalaNo <= 0.2) noBtn.style.display = 'none';
+            yesBtn.style.transform = `scale(${skalaYes})`;
+            document.getElementById('face').innerText = "😭";
+        }
+
+        function createConfetti(e, customColor = false) {
+            for (let i = 0; i < 35; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = e.clientX + 'px';
+                confetti.style.top = e.clientY + 'px';
+                const colors = customColor ? ['#ffeb3b', '#4ade80', '#fafafa'] : ['#38bdf8', '#0ea5e9', '#ffeb3b'];
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                const x = (Math.random() - 0.5) * 300;
+                const y = (Math.random() - 0.5) * 300;
+                confetti.style.setProperty('--x', `${x}px`);
+                confetti.style.setProperty('--y', `${y}px`);
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 1200);
+            }
+        }
+
+        function celebrate(e) {
+            createConfetti(e);
+            setTimeout(() => {
+                const victory = document.getElementById('victoryScreen');
+                victory.style.display = 'flex';
+                setTimeout(() => { victory.classList.add('active'); }, 50);
+            }, 400);
+        }
+
+        // ================= GAME MECHANICS =================
+        let duckMoveInterval;
+        function openGameSlide() {
+            document.getElementById('gameScreen').style.display = 'flex';
+            moveDuck();
+            duckMoveInterval = setInterval(moveDuck, 750);
+        }
+
+        function moveDuck() {
+            const duck = document.getElementById('gameTarget');
+            const maxX = window.innerWidth - 80;
+            const maxY = window.innerHeight - 160;
+            const newX = Math.max(40, Math.floor(Math.random() * maxX));
+            const newY = Math.max(120, Math.floor(Math.random() * maxY));
+            
+            duck.style.left = newX + 'px';
+            duck.style.top = newY + 'px';
+        }
+
+        function catchDuck(e) {
+            clearInterval(duckMoveInterval);
+            createConfetti(e, true);
+            
+            document.getElementById('gameTarget').style.display = 'none';
+            document.getElementById('gameInstructions').style.display = 'none';
+            document.getElementById('certificate').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
